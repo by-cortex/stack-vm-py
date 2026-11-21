@@ -1,0 +1,68 @@
+# Instruction Set Architecture (ISA) Specification
+
+The virtual machine is a **stack-based** architecture. All arithmetic and logical operations are performed using operands located at the top of the evaluation data stack.
+
+---
+
+## 1. Binary Instruction Format
+
+All bytecode instructions and operands are serialized in **Big-Endian (`>`)** byte order:
+
+- **Opcode:** 1 byte (`uint8`, struct format `>B`).
+- **Operand (Immediate Value):** 4 bytes signed integer (`int32`, struct format `>i`). Present only for instructions requiring an immediate argument.
+
+| Instruction Type | Length  | `struct` Format | Memory Layout                       |
+| :--------------- | :-----: | :-------------: | :---------------------------------- |
+| **No-operand**   | 1 byte  |      `>B`       | `[ Opcode (1B) ]`                   |
+| **With operand** | 5 bytes |      `>Bi`      | `[ Opcode (1B) ] [ Argument (4B) ]` |
+
+> **Stack Notation:** `(before -- after)`, where the rightmost element represents the top of the stack.
+
+---
+
+## 2. Instruction Reference Table
+
+| Mnemonic  | Opcode (HEX) |  Operand  | Size |        Stack Effect         | Description                                           |
+| :-------- | :----------: | :-------: | :--: | :-------------------------: | :---------------------------------------------------- |
+| **HALT**  |    `0x00`    |     —     | 1 B  |          `( -- )`           | Halts execution of the virtual machine.               |
+| **PUSH**  |    `0x01`    | `<int32>` | 5 B  |       `( -- value )`        | Pushes a 32-bit signed integer onto the stack.        |
+| **POP**   |    `0x02`    |     —     | 1 B  |       `( value -- )`        | Removes the top value from the stack.                 |
+| **DUP**   |    `0x03`    |     —     | 1 B  | `( value -- value, value )` | Duplicates the top value on the stack.                |
+| **ADD**   |    `0x10`    |     —     | 1 B  |      `( a, b -- a+b )`      | Pops `b`, pops `a`, pushes `a + b`.                   |
+| **SUB**   |    `0x11`    |     —     | 1 B  |      `( a, b -- a-b )`      | Pops `b`, pops `a`, pushes `a - b`.                   |
+| **MUL**   |    `0x12`    |     —     | 1 B  |      `( a, b -- a*b )`      | Pops `b`, pops `a`, pushes `a * b`.                   |
+| **DIV**   |    `0x13`    |     —     | 1 B  |     `( a, b -- a//b )`      | Pops `b`, pops `a`, pushes `a // b` (floor division). |
+| **EQ**    |    `0x20`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a == b`, else 0.     |
+| **LT**    |    `0x21`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a < b`, else 0.      |
+| **JMP**   |    `0x30`    | `<addr>`  | 5 B  |          `( -- )`           | Unconditional jump: sets `PC = addr`.                 |
+| **JZ**    |    `0x31`    | `<addr>`  | 5 B  |        `( cond -- )`        | Pops `cond`. If `cond == 0`, sets `PC = addr`.        |
+| **JNZ**   |    `0x32`    | `<addr>`  | 5 B  |        `( cond -- )`        | Pops `cond`. If `cond != 0`, sets `PC = addr`.        |
+| **PRINT** |    `0x40`    |     —     | 1 B  |       `( value -- )`        | Pops the top element and prints it to `stdout`.       |
+
+---
+
+## 3. Operational Semantics & Edge Cases
+
+### 3.1. Operand Evaluation Order (SUB and DIV)
+
+For non-commutative binary operations, the top of the stack is the **right-hand operand** (`b`), and the second element is the **left-hand operand** (`a`).
+
+```text
+Stack before SUB: [ 10, 3 ] (TOS: 3)
+Evaluation:       10 - 3 = 7
+Stack after SUB:  [ 7 ]
+```
+
+### 3.2. Conditional Branches (`JZ` / `JNZ`)
+
+- Both `JZ` and `JNZ` **pop** the condition flag from the stack during evaluation.
+- The `<addr>` operand is an **absolute byte offset** within the loaded bytecode array to which the Program Counter (`PC`) is set.
+
+### 3.3. Virtual Machine Faults & Exceptions
+
+The VM core must raise dedicated, custom exceptions for the following runtime errors:
+
+1. **`StackUnderflowError`:** Raised when an instruction attempts to pop or inspect operands from an empty or insufficiently populated stack (e.g., calling `ADD` with fewer than 2 elements).
+2. **`VMDivisionByZeroError`:** Raised when executing `DIV` and the divisor (`b`) is `0`.
+3. **`InvalidOpcodeError`:** Raised when the byte currently pointed to by the `PC` does not correspond to any registered instruction.
+4. **`SegmentationFaultError`:** Raised when the `PC` advances out of bounds (`[0, len(bytecode) - 1]`) without encountering a `HALT` instruction.
