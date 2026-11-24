@@ -17,6 +17,8 @@ class BasicOpcode(Opcode):
     SUB = 0x11
     MUL = 0x12
     DIV = 0x13
+    INC = 0x14
+    DEC = 0x15
     EQ = 0x20
     LT = 0x21
     PRINT = 0x40

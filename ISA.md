@@ -32,6 +32,8 @@ All bytecode instructions and operands are serialized in **Big-Endian (`>`)** by
 | **SUB**   |    `0x11`    |     —     | 1 B  |      `( a, b -- a-b )`      | Pops `b`, pops `a`, pushes `a - b`.                   |
 | **MUL**   |    `0x12`    |     —     | 1 B  |      `( a, b -- a*b )`      | Pops `b`, pops `a`, pushes `a * b`.                   |
 | **DIV**   |    `0x13`    |     —     | 1 B  |     `( a, b -- a//b )`      | Pops `b`, pops `a`, pushes `a // b` (floor division). |
+| **INC**   |    `0x14`    |     —     | 1 B  |  `( value -- value + 1 )`   | Pops `value`, pushes `value += 1`                     |
+| **DEC**   |    `0x15`    |     —     | 1 B  |  `( value -- value - 1 )`   | Pops `value`, pushes `value -= 1`                     |
 | **EQ**    |    `0x20`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a == b`, else 0.     |
 | **LT**    |    `0x21`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a < b`, else 0.      |
 | **JMP**   |    `0x30`    | `<addr>`  | 5 B  |          `( -- )`           | Unconditional jump: sets `PC = addr`.                 |

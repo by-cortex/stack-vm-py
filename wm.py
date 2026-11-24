@@ -52,6 +52,12 @@ def run_bytecode(bytecode: list[tuple]) -> None:
                 if b == 0:
                     raise ZeroDivisionError # temp
                 stack.append(b // a)
+            case (BasicOpcode.INC,):
+                a = stack.pop()
+                stack.append(a + 1)
+            case (BasicOpcode.DEC,):
+                a = stack.pop()
+                stack.append(a - 1)
             case (BasicOpcode.EQ,):
                 a = stack.pop()
                 b = stack.pop()
