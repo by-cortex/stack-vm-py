@@ -34,12 +34,11 @@ def main(args) -> None:
         for line_bytes in parse_asm_file(f):
             raw_bytes.append(line_bytes)
 
-    print(raw_bytes)
     with open(args.output, "wb") as f:
         for line in raw_bytes:
             f.write(line)
 
-    print("Success compiled!")
+    print(f"Success compiled! Binary file path: {args.output}")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,8 @@
-push 15
 push 5
-add ; 15 + 5 = 20
-label_test:
+push 67
+print
+push 1
+sub
+dup
+jnz 1
 halt
