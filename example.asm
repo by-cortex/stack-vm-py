@@ -1,6 +1,5 @@
-push 10
+push 15
 push 5
-add ; 10 + 5 = 15
-; end of program
+add ; 15 + 5 = 20
 label_test:
 halt
