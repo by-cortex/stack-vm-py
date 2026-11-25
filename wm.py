@@ -4,6 +4,7 @@ import sys
 from io import TextIOWrapper
 from typing import Iterator
 
+from src.exception import DivisionByZeroError
 from src.opcodes import ArgOpcode, BasicOpcode
 
 
@@ -11,11 +12,11 @@ def parse_bin_to_bytecode(data: bytes) -> Iterator:
     i = 0
     while i < len(data):
         if data[i] in BasicOpcode:
-            op = struct.unpack(">B", bytes(data[i:i+1]))[0]
+            op = struct.unpack(">B", bytes(data[i : i + 1]))[0]
             i += 1
             yield (BasicOpcode(op),)
         elif data[i] in ArgOpcode:
-            op, arg = struct.unpack(">Bi", bytes(data[i:i+5]))
+            op, arg = struct.unpack(">Bi", bytes(data[i : i + 5]))
             i += 5
             yield (ArgOpcode(op), arg)
 
@@ -49,8 +50,8 @@ def run_bytecode(bytecode: list[tuple]) -> None:
             case (BasicOpcode.DIV,):
                 a = stack.pop()
                 b = stack.pop()
-                if b == 0:
-                    raise ZeroDivisionError # temp
+                if a == 0:
+                    raise DivisionByZeroError("Division by Zero")
                 stack.append(b // a)
             case (BasicOpcode.INC,):
                 a = stack.pop()

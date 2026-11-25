@@ -2,6 +2,7 @@ import argparse
 import struct
 from io import TextIOWrapper
 
+from src.exception import UnknownInstructionError
 from src.opcodes import ArgOpcode, BasicOpcode
 
 
@@ -25,7 +26,7 @@ def parse_asm_file(f: TextIOWrapper):
             raw_bytes = struct.pack(">Bi", ArgOpcode[mnemonic], int(tokens[1]))
             yield raw_bytes
         else:
-            raise KeyError  # todo too
+            raise UnknownInstructionError("Unknown instruction in ASM file")
 
 
 def main(args) -> None:

@@ -4,4 +4,5 @@ print
 dec
 dup
 jnz 1
+
 halt
