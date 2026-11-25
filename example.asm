@@ -5,4 +5,9 @@ dec
 dup
 jnz 1
 
+push 30
+push 10
+sub
+print
+
 halt

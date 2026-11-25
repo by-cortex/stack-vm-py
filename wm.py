@@ -23,6 +23,14 @@ class Stack:
         except IndexError:
             raise StackUnderflowError("Stack underflow") from None
 
+    def pop_two(self) -> tuple:
+        if len(self._data) < 2:
+            raise StackUnderflowError("Not enough operands for binary operation")
+        b = self._data.pop()
+        a = self._data.pop()
+        return a, b
+
+
 class WM:
     def __init__(self) -> None:
         self.stack: Stack = Stack()
@@ -66,23 +74,19 @@ class WM:
                     self.stack.push(a)
                     self.stack.push(a)
                 case (BasicOpcode.ADD,):
-                    a = self.stack.pop()
-                    b = self.stack.pop()
+                    a, b = self.stack.pop_two()
                     self.stack.push(a + b)
                 case (BasicOpcode.SUB,):
-                    a = self.stack.pop()
-                    b = self.stack.pop()
-                    self.stack.push(b - a)
+                    a, b = self.stack.pop_two()
+                    self.stack.push(a - b)
                 case (BasicOpcode.MUL,):
-                    a = self.stack.pop()
-                    b = self.stack.pop()
+                    a, b = self.stack.pop_two()
                     self.stack.push(a * b)
                 case (BasicOpcode.DIV,):
-                    a = self.stack.pop()
-                    b = self.stack.pop()
-                    if a == 0:
+                    a, b = self.stack.pop_two()
+                    if b == 0:
                         raise DivisionByZeroError("Division by Zero")
-                    self.stack.push(b // a)
+                    self.stack.push(a // b)
                 case (BasicOpcode.INC,):
                     a = self.stack.pop()
                     self.stack.push(a + 1)
@@ -90,16 +94,14 @@ class WM:
                     a = self.stack.pop()
                     self.stack.push(a - 1)
                 case (BasicOpcode.EQ,):
-                    a = self.stack.pop()
-                    b = self.stack.pop()
+                    a, b = self.stack.pop_two()
                     if a == b:
                         self.stack.push(1)
                     else:
                         self.stack.push(0)
                 case (BasicOpcode.LT,):
-                    a = self.stack.pop()
-                    b = self.stack.pop()
-                    if b < a:
+                    a, b = self.stack.pop_two()
+                    if a < b:
                         self.stack.push(1)
                     else:
                         self.stack.push(0)
