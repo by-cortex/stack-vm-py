@@ -3,13 +3,14 @@ import struct
 from io import TextIOWrapper
 from typing import Generator, Iterator, Optional
 
-from src.exception import UnknownInstructionError
+from src.exception import DublicateLabelError, UnknownInstructionError
 from src.opcodes import ArgOpcode, BasicOpcode
 
 
 class Assembler:
     def __init__(self) -> None:
         self._output_bytes: bytearray = bytearray([])
+        self._labels: dict = {}
 
     def assemble(self, filename: str) -> bytearray:
         with open(filename, "r") as f:
@@ -18,23 +19,30 @@ class Assembler:
         return self._output_bytes
 
     def write(self, output_path: str) -> None:
+        print(self._labels)
         with open(output_path, "wb") as f:
             f.write(self._output_bytes)
         self._output_bytes = bytearray([])
 
     def _parse_asm_file(self, file: TextIOWrapper) -> Generator[bytes, None, None]:
+        line_num = 0
         for raw_line in file:
             line = raw_line.split(";")[0].strip()
 
             if not line:
                 continue
 
+            line_num += 1
+
             tokens = line.split()
             mnemonic = tokens[0].upper()
 
             if mnemonic.endswith(":"):
-                # label todo
-                continue
+                label_name = mnemonic[:-1]
+                if label_name not in self._labels:
+                    self._labels[label_name] = line_num
+                else:
+                    raise DublicateLabelError("Duplicate label definition")
             elif mnemonic in BasicOpcode.__members__:
                 raw_byte = struct.pack(">B", BasicOpcode[mnemonic])
                 yield raw_byte

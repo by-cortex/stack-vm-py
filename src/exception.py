@@ -1,4 +1,4 @@
-class WMError(Exception):
+class VMError(Exception):
     """
     Basic exception for all WM errors
     """
@@ -6,7 +6,7 @@ class WMError(Exception):
     pass
 
 
-class StackUnderflowError(WMError):
+class StackUnderflowError(VMError):
     """
     An attempt to retrieve a value from an empty stack
     """
@@ -14,7 +14,7 @@ class StackUnderflowError(WMError):
     pass
 
 
-class DivisionByZeroError(WMError):
+class DivisionByZeroError(VMError):
     """
     Division by zero
     """
@@ -22,7 +22,7 @@ class DivisionByZeroError(WMError):
     pass
 
 
-class InvalidOpcodeError(WMError):
+class InvalidOpcodeError(VMError):
     """
     Unknown opcode
     """
@@ -30,7 +30,7 @@ class InvalidOpcodeError(WMError):
     pass
 
 
-class SegmentationFaultError(WMError):
+class SegmentationFaultError(VMError):
     """
     PC going beyond the bounds of the bytecode
     """
@@ -63,3 +63,9 @@ class UndefinedLabelError(AssemblerError):
     """
 
     pass
+
+
+class DublicateLabelError(AssemblerError):
+    """
+    Duplicate label definition
+    """

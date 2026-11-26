@@ -31,7 +31,7 @@ class Stack:
         return a, b
 
 
-class WM:
+class VM:
     def __init__(self) -> None:
         self.stack: Stack = Stack()
         self._pc: int = 0
@@ -125,9 +125,9 @@ def main(args):
     with open(args.filename, "rb") as f:
         data = f.read()
 
-    wm = WM()
-    wm.parse_to_bytecode(data)
-    wm.run_bytecode()
+    vm = VM()
+    vm.parse_to_bytecode(data)
+    vm.run_bytecode()
 
 
 if __name__ == "__main__":
