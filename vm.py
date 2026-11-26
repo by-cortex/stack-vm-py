@@ -39,7 +39,7 @@ class VM:
 
     def _set_pc(self, addr: int) -> None:
         if addr >= 0 and addr < len(self._bytecode):
-            self._pc = addr
+            self._pc = addr - 2
         else:
             raise SegmentationFaultError("Invalid PC address")
 
@@ -106,19 +106,19 @@ class VM:
                     else:
                         self.stack.push(0)
                 case (ArgOpcode.JMP, a):
-                    self._set_pc(a - 1)
+                    self._set_pc(a)
                 case (ArgOpcode.JZ, a):
                     cond = self.stack.pop()
                     if cond == 0:
-                        self._set_pc(a - 1)
+                        self._set_pc(a)
                 case (ArgOpcode.JNZ, a):
                     cond = self.stack.pop()
                     if cond != 0:
-                        self._set_pc(a - 1)
+                        self._set_pc(a)
                 case (BasicOpcode.PRINT,):
                     a = self.stack.pop()
                     print(a)
-            self._set_pc(self._pc + 1)
+            self._pc += 1
 
 
 def main(args):

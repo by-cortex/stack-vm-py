@@ -69,3 +69,21 @@ class DublicateLabelError(AssemblerError):
     """
     Duplicate label definition
     """
+
+    pass
+
+
+class MissingArgumentError(AssemblerError):
+    """
+    The mnemonic requires an argument, but none has been provided
+    """
+
+    pass
+
+
+class UnexpectedArgumentError(AssemblerError):
+    """
+    Mnemonica does not accept arguments, but they are passed
+    """
+
+    pass

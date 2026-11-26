@@ -3,51 +3,71 @@ import struct
 from io import TextIOWrapper
 from typing import Generator, Iterator, Optional
 
-from src.exception import DublicateLabelError, UnknownInstructionError
+from src.exception import (
+    DublicateLabelError,
+    MissingArgumentError,
+    UnexpectedArgumentError,
+    UnknownInstructionError,
+)
 from src.opcodes import ArgOpcode, BasicOpcode
 
 
 class Assembler:
     def __init__(self) -> None:
-        self._output_bytes: bytearray = bytearray([])
-        self._labels: dict = {}
+        self._label_table: dict = {}
 
-    def assemble(self, filename: str) -> bytearray:
-        with open(filename, "r") as f:
-            for line_bytes in self._parse_asm_file(f):
-                self._output_bytes.extend(line_bytes)
-        return self._output_bytes
+    def assemble(self, filename: str) -> bytes:
+        with open(filename, "r", encoding="utf-8") as f:
+            self._parse_labels(self._parse_asm_file(f))
+            res = list(self._translate_file(self._parse_asm_file(f)))
+            return b"".join(res)
 
-    def write(self, output_path: str) -> None:
-        print(self._labels)
-        with open(output_path, "wb") as f:
-            f.write(self._output_bytes)
-        self._output_bytes = bytearray([])
-
-    def _parse_asm_file(self, file: TextIOWrapper) -> Generator[bytes, None, None]:
-        line_num = 0
+    def _parse_asm_file(self, file: TextIOWrapper) -> Generator[list, None, None]:
+        file.seek(0)
+        line_num = 1
         for raw_line in file:
             line = raw_line.split(";")[0].strip()
 
             if not line:
                 continue
 
-            line_num += 1
-
             tokens = line.split()
             mnemonic = tokens[0].upper()
+            argument = tokens[1] if len(tokens) >= 2 else None
+            yield [line_num, mnemonic, argument]
 
+            if not mnemonic.endswith(":"):
+                line_num += 1
+
+    def _parse_labels(self, data: Iterator[list]) -> None:
+        self._label_table = {}
+        for line_num, mnemonic, _ in data:
             if mnemonic.endswith(":"):
                 label_name = mnemonic[:-1]
-                if label_name not in self._labels:
-                    self._labels[label_name] = line_num
+                if label_name not in self._label_table:
+                    self._label_table[label_name] = line_num
                 else:
                     raise DublicateLabelError("Duplicate label definition")
-            elif mnemonic in BasicOpcode.__members__:
+
+    def _translate_file(self, data: Iterator[list]) -> Generator[bytes, None, None]:
+        for _, mnemonic, argument in data:
+            if mnemonic.endswith(":"):
+                continue
+
+            if mnemonic in BasicOpcode.__members__:
+                if argument:
+                    raise UnexpectedArgumentError("Mnemonic not required argument")
+
                 raw_byte = struct.pack(">B", BasicOpcode[mnemonic])
                 yield raw_byte
             elif mnemonic in ArgOpcode.__members__:
-                raw_bytes = struct.pack(">Bi", ArgOpcode[mnemonic], int(tokens[1]))
+                if not argument:
+                    raise MissingArgumentError("Mnemonic required argument")
+
+                if type(argument) == str and argument.upper() in self._label_table:
+                    argument = self._label_table[argument.upper()]
+
+                raw_bytes = struct.pack(">Bi", ArgOpcode[mnemonic], int(argument))
                 yield raw_bytes
             else:
                 raise UnknownInstructionError("Unknown instruction in ASM file")
@@ -55,8 +75,8 @@ class Assembler:
 
 def main(args) -> None:
     a = Assembler()
-    a.assemble(args.filename)
-    a.write(args.output)
+    with open(args.output, "wb") as f:
+        f.write(a.assemble(args.filename))
     print(f"Success compiled! Binary file path: {args.output}")
 
 
