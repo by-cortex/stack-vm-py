@@ -83,6 +83,13 @@ class DublicateLabelError(AssemblerError):
     def __init__(self, label: Optional[str] = "", line: Optional[int] = None, *args: object) -> None:
         super().__init__("dublicate label definition", label, line, *args)
 
+class InvalidArgumentError(AssemblerError):
+    """
+    Invalid argument for mnemonic
+    """
+
+    def __init__(self, argument: Optional[str] = "", line: Optional[int] = None, *args: object) -> None:
+        super().__init__("invalid argument", argument, line, *args)
 
 class MissingArgumentError(AssemblerError):
     """

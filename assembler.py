@@ -3,8 +3,9 @@ import struct
 from io import TextIOWrapper
 from typing import Generator, Iterator, Optional
 
-from src.exception import (DublicateLabelError, MissingArgumentError,
-                           UnexpectedArgumentError, UnknownInstructionError)
+from src.exception import (DublicateLabelError, InvalidArgumentError,
+                           MissingArgumentError, UnexpectedArgumentError,
+                           UnknownInstructionError)
 from src.opcodes import ArgOpcode, BasicOpcode
 
 
@@ -62,8 +63,12 @@ class Assembler:
                 if not argument:
                     raise MissingArgumentError(mnemonic, raw_line_num)
 
-                if type(argument) == str and argument.upper() in self._label_table:
+                if argument.upper() in self._label_table:
                     argument = self._label_table[argument.upper()]
+                try:
+                    int(argument)
+                except ValueError:
+                    raise InvalidArgumentError(argument, raw_line_num) from None
 
                 raw_bytes = struct.pack(">Bi", ArgOpcode[mnemonic], int(argument))
                 yield raw_bytes
