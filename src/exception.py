@@ -1,3 +1,8 @@
+from typing import Optional
+
+from src.opcodes import Opcode
+
+
 class VMError(Exception):
     """
     Basic exception for all WM errors
@@ -46,7 +51,10 @@ class AssemblerError(Exception):
     Basic exception for all assebler errors
     """
 
-    pass
+    def __init__(self, text: Optional[str] = "", mnemonic: Optional[str] = "", line: Optional[int] = None, *args: object) -> None:
+        l = f"Line {line}: " if line else ""
+        msg = f"{l}{mnemonic}, {text}"
+        super().__init__(msg, *args)
 
 
 class UnknownInstructionError(AssemblerError):
@@ -54,7 +62,8 @@ class UnknownInstructionError(AssemblerError):
     Unknown mnemonic in code
     """
 
-    pass
+    def __init__(self, mnemonic: Optional[str] = "", line: Optional[int] = None, *args: object) -> None:
+        super().__init__("unknown instruction", mnemonic, line, *args)
 
 
 class UndefinedLabelError(AssemblerError):
@@ -62,7 +71,8 @@ class UndefinedLabelError(AssemblerError):
     Jump to a non-existent label
     """
 
-    pass
+    def __init__(self, label: Optional[str] = "", line: Optional[int] = None, *args: object) -> None:
+        super().__init__("not exist label", label, line, *args)
 
 
 class DublicateLabelError(AssemblerError):
@@ -70,7 +80,8 @@ class DublicateLabelError(AssemblerError):
     Duplicate label definition
     """
 
-    pass
+    def __init__(self, label: Optional[str] = "", line: Optional[int] = None, *args: object) -> None:
+        super().__init__("dublicate label definition", label, line, *args)
 
 
 class MissingArgumentError(AssemblerError):
@@ -78,7 +89,8 @@ class MissingArgumentError(AssemblerError):
     The mnemonic requires an argument, but none has been provided
     """
 
-    pass
+    def __init__(self, mnemonic: Optional[str] = "", line: Optional[int] = None, *args: object) -> None:
+        super().__init__("mnemonic requires an argument", mnemonic, line, *args)
 
 
 class UnexpectedArgumentError(AssemblerError):
@@ -86,4 +98,5 @@ class UnexpectedArgumentError(AssemblerError):
     Mnemonica does not accept arguments, but they are passed
     """
 
-    pass
+    def __init__(self, mnemonic: Optional[str] = "", line: Optional[int] = None, *args: object) -> None:
+        super().__init__("mnemonic does not accept arguments", mnemonic, line, *args)

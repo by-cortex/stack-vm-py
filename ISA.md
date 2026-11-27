@@ -59,12 +59,3 @@ Stack after SUB:  [ 7 ]
 
 - Both `JZ` and `JNZ` **pop** the condition flag from the stack during evaluation.
 - The `<addr>` operand is an **absolute byte offset** within the loaded bytecode array to which the Program Counter (`PC`) is set.
-
-### 3.3. Virtual Machine Faults & Exceptions
-
-The VM core must raise dedicated, custom exceptions for the following runtime errors:
-
-1. **`StackUnderflowError`:** Raised when an instruction attempts to pop or inspect operands from an empty or insufficiently populated stack (e.g., calling `ADD` with fewer than 2 elements).
-2. **`VMDivisionByZeroError`:** Raised when executing `DIV` and the divisor (`b`) is `0`.
-3. **`InvalidOpcodeError`:** Raised when the byte currently pointed to by the `PC` does not correspond to any registered instruction.
-4. **`SegmentationFaultError`:** Raised when the `PC` advances out of bounds (`[0, len(bytecode) - 1]`) without encountering a `HALT` instruction.
