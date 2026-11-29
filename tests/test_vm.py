@@ -50,8 +50,8 @@ def test_vm_arithmetic(a: int, b: int, op: BasicOpcode, expected: int):
         vm.run_bytecode()
 
     assert exc.value.code == 0
-    assert len(vm.stack._data) == 1
-    assert vm.stack._data[-1] == expected
+    assert len(vm.stack) == 1
+    assert vm.stack[-1] == expected
 
 
 def test_vm_zero_division():
@@ -126,8 +126,8 @@ def test_vm_crement(a: int, op: BasicOpcode, expected: int):
         vm.run_bytecode()
 
     assert exc.value.code == 0
-    assert len(vm.stack._data) == 1
-    assert vm.stack._data[-1] == expected
+    assert len(vm.stack) == 1
+    assert vm.stack[-1] == expected
 
 
 def test_vm_jump():
@@ -148,8 +148,8 @@ def test_vm_jump():
         vm.run_bytecode()
 
     assert exc.value.code == 0
-    assert len(vm.stack._data) == 1
-    assert vm.stack._data[-1] == 10
+    assert len(vm.stack) == 1
+    assert vm.stack[-1] == 10
 
 
 @pytest.mark.parametrize("a, expected", [(10, 10), (0, 67), (-5, -5)])
@@ -173,5 +173,5 @@ def test_vm_not_zero_jump(a: int, expected: int):
         vm.run_bytecode()
 
     assert exc.value.code == 0
-    assert len(vm.stack._data) == 1
-    assert vm.stack._data[-1] == expected
+    assert len(vm.stack) == 1
+    assert vm.stack[-1] == expected

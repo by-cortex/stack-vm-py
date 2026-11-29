@@ -39,4 +39,4 @@ def test_factorial_program():
     temp_path.unlink(missing_ok=True)
 
     assert exc.value.code == 0
-    assert vm.stack._data[-1] == 120
+    assert vm.stack[-1] == 120

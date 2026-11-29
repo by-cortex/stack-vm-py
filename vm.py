@@ -14,6 +14,12 @@ class Stack:
     def __init__(self) -> None:
         self._data = []
 
+    def __getitem__(self, idx: int) -> int | None:
+        return self._data[idx]
+
+    def __len__(self) -> int:
+        return len(self._data)
+
     def push(self, val: int) -> None:
         self._data.append(val)
 
