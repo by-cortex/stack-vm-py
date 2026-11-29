@@ -3,9 +3,13 @@ import struct
 from io import TextIOWrapper
 from typing import Generator, Iterator, Optional
 
-from src.exception import (DublicateLabelError, InvalidArgumentError,
-                           MissingArgumentError, UnexpectedArgumentError,
-                           UnknownInstructionError)
+from src.exception import (
+    DublicateLabelError,
+    InvalidArgumentError,
+    MissingArgumentError,
+    UnexpectedArgumentError,
+    UnknownInstructionError,
+)
 from src.opcodes import ArgOpcode, BasicOpcode
 
 
@@ -15,6 +19,8 @@ class Assembler:
 
     def assemble(self, filename: str) -> bytes:
         with open(filename, "r", encoding="utf-8") as f:
+            for x in self._parse_asm_file(f):
+                print(x)
             self._parse_labels(self._parse_asm_file(f))
             res = list(self._translate_file(self._parse_asm_file(f)))
             return b"".join(res)
