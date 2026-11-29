@@ -2,7 +2,13 @@ import struct
 
 import pytest
 
-from src.exception import VMExit
+from src.exception import (
+    DivisionByZeroError,
+    InvalidOpcodeError,
+    SegmentationFaultError,
+    StackUnderflowError,
+    VMExit,
+)
 from src.opcodes import ArgOpcode, BasicOpcode
 from vm import VM
 
@@ -11,11 +17,19 @@ from vm import VM
     "a, b, op, expected",
     [
         (10, 5, BasicOpcode.ADD, 15),
+        (-10, 5, BasicOpcode.ADD, -5),
         (10, 5, BasicOpcode.SUB, 5),
+        (-10, 5, BasicOpcode.SUB, -15),
         (10, 5, BasicOpcode.MUL, 50),
+        (10, -5, BasicOpcode.MUL, -50),
         (10, 5, BasicOpcode.DIV, 2),
+        (10, -5, BasicOpcode.DIV, -2),
         (5, 5, BasicOpcode.EQ, 1),
+        (5, 1, BasicOpcode.EQ, 0),
+        (5, 10, BasicOpcode.EQ, 0),
         (3, 5, BasicOpcode.LT, 1),
+        (3, 1, BasicOpcode.LT, 0),
+        (3, 3, BasicOpcode.LT, 0),
     ],
 )
 def test_vm_arithmetic(a: int, b: int, op: BasicOpcode, expected: int):
@@ -38,6 +52,54 @@ def test_vm_arithmetic(a: int, b: int, op: BasicOpcode, expected: int):
     assert exc.value.code == 0
     assert len(vm.stack._data) == 1
     assert vm.stack._data[-1] == expected
+
+
+def test_vm_zero_division():
+    """
+    Test zero division operation
+    """
+
+    code = [
+        (ArgOpcode.PUSH, 10),
+        (ArgOpcode.PUSH, 0),
+        (BasicOpcode.DIV,),
+        (BasicOpcode.HALT,),
+    ]
+
+    vm = VM()
+    vm._bytecode = code
+    with pytest.raises(DivisionByZeroError) as exc:
+        vm.run_bytecode()
+
+
+def test_pop_empty_stack():
+    """
+    Test pop empty stack
+    """
+
+    code = [(BasicOpcode.POP,)]
+
+    vm = VM()
+    vm._bytecode = code
+    with pytest.raises(StackUnderflowError):
+        vm.run_bytecode()
+
+
+@pytest.mark.parametrize(
+    "a",
+    [(-1), (999), (-10)],
+)
+def test_invalid_pc(a: int):
+    """
+    Test invalid pc addr
+    """
+
+    code = [(ArgOpcode.JMP, a)]
+
+    vm = VM()
+    vm._bytecode = code
+    with pytest.raises(SegmentationFaultError):
+        vm.run_bytecode()
 
 
 @pytest.mark.parametrize(
