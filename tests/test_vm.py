@@ -75,11 +75,8 @@ def test_vm_jump():
 
     code = [
         (ArgOpcode.PUSH, 10),
-        (ArgOpcode.PUSH, 5),
-        (BasicOpcode.ADD,),
-        (ArgOpcode.JMP, 7),
+        (ArgOpcode.JMP, 4),
         (ArgOpcode.PUSH, 67),
-        (BasicOpcode.ADD,),
         (BasicOpcode.HALT,),
     ]
 
@@ -90,4 +87,29 @@ def test_vm_jump():
 
     assert exc.value.code == 0
     assert len(vm.stack._data) == 1
-    assert vm.stack._data[-1] == 15
+    assert vm.stack._data[-1] == 10
+
+
+@pytest.mark.parametrize("a, expected", [(10, 10), (0, 67), (-5, -5)])
+def test_vm_not_zero_jump(a: int, expected: int):
+    """
+    Test JNZ operation
+    """
+
+    code = [
+        (ArgOpcode.PUSH, a),
+        (BasicOpcode.DUP,),
+        (ArgOpcode.JNZ, 6),
+        (BasicOpcode.POP,),
+        (ArgOpcode.PUSH, 67),
+        (BasicOpcode.HALT,),
+    ]
+
+    vm = VM()
+    vm._bytecode = code
+    with pytest.raises(VMExit) as exc:
+        vm.run_bytecode()
+
+    assert exc.value.code == 0
+    assert len(vm.stack._data) == 1
+    assert vm.stack._data[-1] == expected
