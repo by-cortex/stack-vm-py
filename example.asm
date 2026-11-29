@@ -1,18 +1,7 @@
+push 10
 push 5
-loop:
-  push 67
-  print
-
-  dec
-  dup
-  jnz loop
-  jmp exit
-
-push 228
+add
+jmp 7
+push 67
+add
 print
-halt
-
-exit:
-  push 777
-  print
-  halt

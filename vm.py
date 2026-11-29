@@ -6,7 +6,7 @@ from io import TextIOWrapper
 from typing import Iterator, Optional
 
 from src.exception import (DivisionByZeroError, SegmentationFaultError,
-                           StackUnderflowError)
+                           StackUnderflowError, VMExit)
 from src.opcodes import ArgOpcode, BasicOpcode
 
 
@@ -38,7 +38,8 @@ class VM:
         self._bytecode: list[tuple] = []
 
     def _set_pc(self, addr: int) -> None:
-        if addr >= 0 and addr < len(self._bytecode):
+        print(f"{addr=}, {len(self._bytecode)=}")
+        if addr >= 0 and addr <= len(self._bytecode):
             self._pc = addr - 2
         else:
             raise SegmentationFaultError("Invalid PC address")
@@ -64,7 +65,7 @@ class VM:
         while self._pc < len(bytecode):
             match bytecode[self._pc]:
                 case (BasicOpcode.HALT,):
-                    sys.exit(0)
+                    raise VMExit(0)
                 case (ArgOpcode.PUSH, a):
                     self.stack.push(a)
                 case (BasicOpcode.POP,):
@@ -121,13 +122,17 @@ class VM:
             self._pc += 1
 
 
-def main(args):
+def main(args) -> int:
     with open(args.filename, "rb") as f:
         data = f.read()
 
     vm = VM()
-    vm.parse_to_bytecode(data)
-    vm.run_bytecode()
+    try:
+        vm.parse_to_bytecode(data)
+        vm.run_bytecode()
+        return 0
+    except VMExit as exc:
+        return exc.code
 
 
 if __name__ == "__main__":
