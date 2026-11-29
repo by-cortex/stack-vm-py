@@ -1,11 +1,9 @@
 from typing import Optional
 
-from src.opcodes import Opcode
-
 
 class VMError(Exception):
     """
-    Basic exception for all WM errors
+    Basic exception for all VM errors
     """
 
     pass
@@ -95,7 +93,7 @@ class UndefinedLabelError(AssemblerError):
         super().__init__("not exist label", label, line, *args)
 
 
-class DublicateLabelError(AssemblerError):
+class DuplicateLabelError(AssemblerError):
     """
     Duplicate label definition
     """

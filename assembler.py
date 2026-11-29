@@ -4,7 +4,7 @@ from io import TextIOWrapper
 from typing import Generator, Iterator, Optional
 
 from src.exception import (
-    DublicateLabelError,
+    DuplicateLabelError,
     InvalidArgumentError,
     MissingArgumentError,
     UnexpectedArgumentError,
@@ -52,7 +52,7 @@ class Assembler:
                 if label_name not in self._label_table:
                     self._label_table[label_name] = line_num
                 else:
-                    raise DublicateLabelError(label_name, raw_line_num)
+                    raise DuplicateLabelError(label_name, raw_line_num)
 
     def _translate_file(self, data: Iterator[list]) -> Generator[bytes, None, None]:
         for raw_line_num, _, mnemonic, argument in data:
