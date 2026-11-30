@@ -13,20 +13,24 @@ def test_factorial_program():
     """
 
     raw = """
-    push 5
-    push_loop:
-        dup
-        dec
-        dup
-        jnz push_loop
+        push 1      
+        push 5     
 
-    pop
-    mul
-    mul
-    mul
-    mul
+    loop:
+        dup       
+        jz done  
 
-    halt
+        swap    
+        over   
+        mul   
+
+        swap 
+        dec 
+        jmp loop
+
+    done:
+        pop
+        halt
     """
 
     temp_path = Path("TMP_sample_code.asm")
