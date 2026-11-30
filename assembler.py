@@ -1,7 +1,7 @@
 import argparse
 import struct
 from io import TextIOWrapper
-from typing import Generator, Iterator
+from typing import Generator
 
 from src.exception import (DuplicateLabelError, InvalidArgumentError,
                            MissingArgumentError, UnexpectedArgumentError,
@@ -15,12 +15,13 @@ class Assembler:
 
     def assemble(self, filename: str) -> bytes:
         with open(filename, "r", encoding="utf-8") as f:
-            self._parse_labels(self._parse_asm_file(f))
-            res = list(self._translate_file(self._parse_asm_file(f)))
-            return b"".join(res)
+            tokens = list(self._parse_asm_file(f))
+
+        self._parse_labels(tokens)
+        res = list(self._translate_file(tokens))
+        return b"".join(res)
 
     def _parse_asm_file(self, file: TextIOWrapper) -> Generator[list, None, None]:
-        file.seek(0)
         line_num = 1
         raw_line_num = 0
         for raw_line in file:
@@ -38,7 +39,7 @@ class Assembler:
             if not mnemonic.endswith(":"):
                 line_num += 1
 
-    def _parse_labels(self, data: Iterator[list]) -> None:
+    def _parse_labels(self, data: list[list]) -> None:
         self._label_table = {}
         for raw_line_num, line_num, mnemonic, _ in data:
             if mnemonic.endswith(":"):
@@ -48,7 +49,7 @@ class Assembler:
                 else:
                     raise DuplicateLabelError(label_name, raw_line_num)
 
-    def _translate_file(self, data: Iterator[list]) -> Generator[bytes, None, None]:
+    def _translate_file(self, data: list[list]) -> Generator[bytes, None, None]:
         for raw_line_num, _, mnemonic, argument in data:
             if mnemonic.endswith(":"):
                 continue
