@@ -39,6 +39,9 @@ All bytecode instructions and operands are serialized in **Big-Endian (`>`)** by
 | **JMP**   |    `0x30`    | `<addr>`  | 5 B  |          `( -- )`           | Unconditional jump: sets `PC = addr`.                 |
 | **JZ**    |    `0x31`    | `<addr>`  | 5 B  |        `( cond -- )`        | Pops `cond`. If `cond == 0`, sets `PC = addr`.        |
 | **JNZ**   |    `0x32`    | `<addr>`  | 5 B  |        `( cond -- )`        | Pops `cond`. If `cond != 0`, sets `PC = addr`.        |
+| **SWAP**  |    `0x22`    |     —     | 1 B  |     `( a, b -- b, a )`      | Pops `b`, pops `a`. Pushes `b`, then pushes `a`.      |
+| **OVER**  |    `0x23`    |     —     | 1 B  |    `( a, b -- a, b, a )`    | Pops `b`, pops `a`. Pushes `a`, `b`, `a`.             |
+| **ROT**   |    `0x24`    |     —     | 1 B  |  `( a, b, c -- b, c, a )`   | Pops `c`, `b`, `a`. Pushes `b`, `c`, `a`.             |
 | **PRINT** |    `0x40`    |     —     | 1 B  |       `( value -- )`        | Pops the top element and prints it to `stdout`.       |
 
 ---

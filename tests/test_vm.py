@@ -1,3 +1,5 @@
+from inspect import stack
+
 import pytest
 
 from src.exception import (DivisionByZeroError, InvalidOpcodeError,
@@ -165,6 +167,53 @@ def test_vm_swap():
     assert len(vm.stack) == 2
     assert vm.stack[-1] == 10
     assert vm.stack[-2] == 5
+
+def test_vm_over():
+    """
+    Test over operation
+    """
+
+    code = [
+        (ArgOpcode.PUSH, 10),
+        (ArgOpcode.PUSH, 5),
+        (BasicOpcode.OVER,),
+        (BasicOpcode.HALT,),
+    ]
+
+    vm = VM()
+    vm._bytecode = code
+    with pytest.raises(VMExit) as exc:
+        vm.run_bytecode()
+
+    assert exc.value.code == 0
+    assert len(vm.stack) == 3
+    assert vm.stack[-1] == 10
+    assert vm.stack[-2] == 5
+    assert vm.stack[-3] == 10
+
+def test_vm_rot():
+    """
+    Test rot operation
+    """
+
+    code = [
+        (ArgOpcode.PUSH, 10),
+        (ArgOpcode.PUSH, 5),
+        (ArgOpcode.PUSH, 3),
+        (BasicOpcode.ROT,),
+        (BasicOpcode.HALT,),
+    ]
+
+    vm = VM()
+    vm._bytecode = code
+    with pytest.raises(VMExit) as exc:
+        vm.run_bytecode()
+
+    assert exc.value.code == 0
+    assert len(vm.stack) == 3
+    assert vm.stack[-1] == 5
+    assert vm.stack[-2] == 10
+    assert vm.stack[-3] == 3
 
 def test_vm_invalid_opcode():
     """

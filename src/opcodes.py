@@ -22,6 +22,8 @@ class BasicOpcode(Opcode):
     EQ = 0x20
     LT = 0x21
     SWAP = 0x22
+    OVER = 0x23
+    ROT = 0x24
     PRINT = 0x40
 
 

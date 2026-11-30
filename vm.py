@@ -122,6 +122,17 @@ class VM:
                     a, b = self.stack.pop_two()
                     self.stack.push(b)
                     self.stack.push(a)
+                case (BasicOpcode.OVER,):
+                    a, b = self.stack.pop_two()
+                    self.stack.push(a)
+                    self.stack.push(b)
+                    self.stack.push(a)
+                case (BasicOpcode.ROT,):
+                    a, b = self.stack.pop_two()
+                    c = self.stack.pop()
+                    self.stack.push(b)
+                    self.stack.push(c)
+                    self.stack.push(a)
                 case (BasicOpcode.PRINT,):
                     a = self.stack.pop()
                     print(a)
