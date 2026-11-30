@@ -41,7 +41,7 @@ All bytecode instructions and operands are serialized in **Big-Endian (`>`)** by
 | **JNZ**   |    `0x32`    | `<addr>`  | 5 B  |        `( cond -- )`        | Pops `cond`. If `cond != 0`, sets `PC = addr`.        |
 | **SWAP**  |    `0x22`    |     —     | 1 B  |     `( a, b -- b, a )`      | Pops `b`, pops `a`. Pushes `b`, then pushes `a`.      |
 | **OVER**  |    `0x23`    |     —     | 1 B  |    `( a, b -- a, b, a )`    | Pops `b`, pops `a`. Pushes `a`, `b`, `a`.             |
-| **ROT**   |    `0x24`    |     —     | 1 B  |  `( a, b, c -- b, c, a )`   | Pops `c`, `b`, `a`. Pushes `b`, `c`, `a`.             |
+| **ROT**   |    `0x24`    |     —     | 1 B  |  `( a, b, c -- c, a, b )`   | Pops `c`, `b`, `a`. Pushes `b`, `c`, `a`.             |
 | **PRINT** |    `0x40`    |     —     | 1 B  |       `( value -- )`        | Pops the top element and prints it to `stdout`.       |
 
 ---
@@ -61,4 +61,13 @@ Stack after SUB:  [ 7 ]
 ### 3.2. Conditional Branches (`JZ` / `JNZ`)
 
 - Both `JZ` and `JNZ` **pop** the condition flag from the stack during evaluation.
-- The `<addr>` operand is an **absolute byte offset** within the loaded bytecode array to which the Program Counter (`PC`) is set.
+- The `<addr>` operand is a **1-based instruction index** (not a byte offset) within the instruction stream to which the Program Counter (`PC`) is set.
+
+### 3.3. Virtual Machine Faults & Exceptions
+
+The VM core raises dedicated, custom exceptions for the following runtime errors:
+
+1. **`StackUnderflowError`:** Raised when an instruction attempts to pop operands from an empty or insufficiently populated stack.
+2. **`DivisionByZeroError`:** Raised when executing `DIV` and the divisor (`b`) is `0`.
+3. **`InvalidOpcodeError`:** Raised when the bytecode stream contains an unrecognized instruction.
+4. **`SegmentationFaultError`:** Raised when the `PC` attempts to jump to an invalid instruction address.
