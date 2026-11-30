@@ -1,9 +1,6 @@
 import argparse
 import struct
-import sys
-import typing
-from io import TextIOWrapper
-from typing import Iterator, Optional
+from typing import Optional
 
 from src.exception import (DivisionByZeroError, SegmentationFaultError,
                            StackUnderflowError, VMExit)

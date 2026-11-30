@@ -1,7 +1,7 @@
 import argparse
 import struct
 from io import TextIOWrapper
-from typing import Generator, Iterator, Optional
+from typing import Generator, Iterator
 
 from src.exception import (
     DuplicateLabelError,

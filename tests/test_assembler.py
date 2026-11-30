@@ -1,5 +1,3 @@
-import pytest
-
 from assembler import Assembler
 
 

@@ -1,14 +1,7 @@
-import struct
-
 import pytest
 
-from src.exception import (
-    DivisionByZeroError,
-    InvalidOpcodeError,
-    SegmentationFaultError,
-    StackUnderflowError,
-    VMExit,
-)
+from src.exception import (DivisionByZeroError, SegmentationFaultError,
+                           StackUnderflowError, VMExit)
 from src.opcodes import ArgOpcode, BasicOpcode
 from vm import VM
 
