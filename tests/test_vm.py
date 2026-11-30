@@ -144,6 +144,28 @@ def test_vm_jump():
     assert len(vm.stack) == 1
     assert vm.stack[-1] == 10
 
+def test_vm_swap():
+    """
+    Test swap stack operation
+    """
+
+    code = [
+        (ArgOpcode.PUSH, 10),
+        (ArgOpcode.PUSH, 5),
+        (BasicOpcode.SWAP,),
+        (BasicOpcode.HALT,),
+    ]
+
+    vm = VM()
+    vm._bytecode = code
+    with pytest.raises(VMExit) as exc:
+        vm.run_bytecode()
+
+    assert exc.value.code == 0
+    assert len(vm.stack) == 2
+    assert vm.stack[-1] == 10
+    assert vm.stack[-2] == 5
+
 def test_vm_invalid_opcode():
     """
     Test invalid opcode

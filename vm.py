@@ -118,6 +118,10 @@ class VM:
                     cond = self.stack.pop()
                     if cond != 0:
                         self._set_pc(a)
+                case (BasicOpcode.SWAP,):
+                    a, b = self.stack.pop_two()
+                    self.stack.push(b)
+                    self.stack.push(a)
                 case (BasicOpcode.PRINT,):
                     a = self.stack.pop()
                     print(a)
