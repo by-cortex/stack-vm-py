@@ -75,4 +75,4 @@ pytest -v
 
 ## License
 
-MIT
+[MIT](./LICENSE)
