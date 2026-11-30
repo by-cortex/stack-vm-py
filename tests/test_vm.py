@@ -124,28 +124,6 @@ def test_vm_crement(a: int, op: BasicOpcode, expected: int):
     assert len(vm.stack) == 1
     assert vm.stack[-1] == expected
 
-
-def test_vm_jump():
-    """
-    Test JMP operation
-    """
-
-    code = [
-        (ArgOpcode.PUSH, 10),
-        (ArgOpcode.JMP, 4),
-        (ArgOpcode.PUSH, 67),
-        (BasicOpcode.HALT,),
-    ]
-
-    vm = VM()
-    vm._bytecode = code
-    with pytest.raises(VMExit) as exc:
-        vm.run_bytecode()
-
-    assert exc.value.code == 0
-    assert len(vm.stack) == 1
-    assert vm.stack[-1] == 10
-
 def test_vm_swap():
     """
     Test swap stack operation
@@ -230,6 +208,27 @@ def test_vm_invalid_opcode():
     with pytest.raises(InvalidOpcodeError) as exc:
         vm.run_bytecode()
 
+def test_vm_jump():
+    """
+    Test JMP operation
+    """
+
+    code = [
+        (ArgOpcode.PUSH, 10),
+        (ArgOpcode.JMP, 3),
+        (ArgOpcode.PUSH, 67),
+        (BasicOpcode.HALT,),
+    ]
+
+    vm = VM()
+    vm._bytecode = code
+    with pytest.raises(VMExit) as exc:
+        vm.run_bytecode()
+
+    assert exc.value.code == 0
+    assert len(vm.stack) == 1
+    assert vm.stack[-1] == 10
+
 @pytest.mark.parametrize("a, expected", [(10, 10), (0, 67), (-5, -5)])
 def test_vm_not_zero_jump(a: int, expected: int):
     """
@@ -239,7 +238,7 @@ def test_vm_not_zero_jump(a: int, expected: int):
     code = [
         (ArgOpcode.PUSH, a),
         (BasicOpcode.DUP,),
-        (ArgOpcode.JNZ, 6),
+        (ArgOpcode.JNZ, 5),
         (BasicOpcode.POP,),
         (ArgOpcode.PUSH, 67),
         (BasicOpcode.HALT,),

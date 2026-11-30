@@ -22,7 +22,7 @@ class Assembler:
         return b"".join(res)
 
     def _parse_asm_file(self, file: TextIOWrapper) -> Generator[list, None, None]:
-        line_num = 1
+        line_num = 0
         raw_line_num = 0
         for raw_line in file:
             raw_line_num += 1

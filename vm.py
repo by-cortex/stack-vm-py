@@ -42,7 +42,7 @@ class VM:
 
     def _set_pc(self, addr: int) -> None:
         if addr >= 0 and addr <= len(self._bytecode):
-            self._pc = addr - 2
+            self._pc = addr - 1
         else:
             raise SegmentationFaultError("Invalid PC address")
 
