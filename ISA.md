@@ -22,27 +22,28 @@ All bytecode instructions and operands are serialized in **Big-Endian (`>`)** by
 
 ## 2. Instruction Reference Table
 
-| Mnemonic  | Opcode (HEX) |  Operand  | Size |        Stack Effect         | Description                                           |
-| :-------- | :----------: | :-------: | :--: | :-------------------------: | :---------------------------------------------------- |
-| **HALT**  |    `0x00`    |     —     | 1 B  |          `( -- )`           | Halts execution of the virtual machine.               |
-| **PUSH**  |    `0x01`    | `<int32>` | 5 B  |       `( -- value )`        | Pushes a 32-bit signed integer onto the stack.        |
-| **POP**   |    `0x02`    |     —     | 1 B  |       `( value -- )`        | Removes the top value from the stack.                 |
-| **DUP**   |    `0x03`    |     —     | 1 B  | `( value -- value, value )` | Duplicates the top value on the stack.                |
-| **ADD**   |    `0x10`    |     —     | 1 B  |      `( a, b -- a+b )`      | Pops `b`, pops `a`, pushes `a + b`.                   |
-| **SUB**   |    `0x11`    |     —     | 1 B  |      `( a, b -- a-b )`      | Pops `b`, pops `a`, pushes `a - b`.                   |
-| **MUL**   |    `0x12`    |     —     | 1 B  |      `( a, b -- a*b )`      | Pops `b`, pops `a`, pushes `a * b`.                   |
-| **DIV**   |    `0x13`    |     —     | 1 B  |     `( a, b -- a//b )`      | Pops `b`, pops `a`, pushes `a // b` (floor division). |
-| **INC**   |    `0x14`    |     —     | 1 B  |  `( value -- value + 1 )`   | Pops `value`, pushes `value += 1`                     |
-| **DEC**   |    `0x15`    |     —     | 1 B  |  `( value -- value - 1 )`   | Pops `value`, pushes `value -= 1`                     |
-| **EQ**    |    `0x20`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a == b`, else 0.     |
-| **LT**    |    `0x21`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a < b`, else 0.      |
-| **JMP**   |    `0x30`    | `<addr>`  | 5 B  |          `( -- )`           | Unconditional jump: sets `PC = addr`.                 |
-| **JZ**    |    `0x31`    | `<addr>`  | 5 B  |        `( cond -- )`        | Pops `cond`. If `cond == 0`, sets `PC = addr`.        |
-| **JNZ**   |    `0x32`    | `<addr>`  | 5 B  |        `( cond -- )`        | Pops `cond`. If `cond != 0`, sets `PC = addr`.        |
-| **SWAP**  |    `0x22`    |     —     | 1 B  |     `( a, b -- b, a )`      | Pops `b`, pops `a`. Pushes `b`, then pushes `a`.      |
-| **OVER**  |    `0x23`    |     —     | 1 B  |    `( a, b -- a, b, a )`    | Pops `b`, pops `a`. Pushes `a`, `b`, `a`.             |
-| **ROT**   |    `0x24`    |     —     | 1 B  |  `( a, b, c -- c, a, b )`   | Pops `c`, `b`, `a`. Pushes `b`, `c`, `a`.             |
-| **PRINT** |    `0x40`    |     —     | 1 B  |       `( value -- )`        | Pops the top element and prints it to `stdout`.       |
+| Mnemonic             | Opcode (HEX) |  Operand  | Size |        Stack Effect         | Description                                                                  |
+| :------------------- | :----------: | :-------: | :--: | :-------------------------: | :--------------------------------------------------------------------------- |
+| **HALT**             |    `0x00`    |     —     | 1 B  |          `( -- )`           | Halts execution of the virtual machine.                                      |
+| **PUSH**             |    `0x01`    | `<int32>` | 5 B  |       `( -- value )`        | Pushes a 32-bit signed integer onto the stack.                               |
+| **POP**              |    `0x02`    |     —     | 1 B  |       `( value -- )`        | Removes the top value from the stack.                                        |
+| **DUP**              |    `0x03`    |     —     | 1 B  | `( value -- value, value )` | Duplicates the top value on the stack.                                       |
+| **ADD**              |    `0x10`    |     —     | 1 B  |      `( a, b -- a+b )`      | Pops `b`, pops `a`, pushes `a + b`.                                          |
+| **SUB**              |    `0x11`    |     —     | 1 B  |      `( a, b -- a-b )`      | Pops `b`, pops `a`, pushes `a - b`.                                          |
+| **MUL**              |    `0x12`    |     —     | 1 B  |      `( a, b -- a*b )`      | Pops `b`, pops `a`, pushes `a * b`.                                          |
+| **DIV**              |    `0x13`    |     —     | 1 B  |     `( a, b -- a//b )`      | Pops `b`, pops `a`, pushes `a // b` (floor division).                        |
+| **INC**              |    `0x14`    |     —     | 1 B  |  `( value -- value + 1 )`   | Pops `value`, pushes `value += 1`                                            |
+| **DEC**              |    `0x15`    |     —     | 1 B  |  `( value -- value - 1 )`   | Pops `value`, pushes `value -= 1`                                            |
+| **EQ**               |    `0x20`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a == b`, else 0.                            |
+| **LT**               |    `0x21`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a < b`, else 0.                             |
+| **JMP**              |    `0x30`    | `<addr>`  | 5 B  |          `( -- )`           | Unconditional jump: sets `PC = addr`.                                        |
+| **JZ**               |    `0x31`    | `<addr>`  | 5 B  |        `( cond -- )`        | Pops `cond`. If `cond == 0`, sets `PC = addr`.                               |
+| **JNZ**              |    `0x32`    | `<addr>`  | 5 B  |        `( cond -- )`        | Pops `cond`. If `cond != 0`, sets `PC = addr`.                               |
+| **SWAP**             |    `0x22`    |     —     | 1 B  |     `( a, b -- b, a )`      | Pops `b`, pops `a`. Pushes `b`, then pushes `a`.                             |
+| **OVER**             |    `0x23`    |     —     | 1 B  |    `( a, b -- a, b, a )`    | Pops `b`, pops `a`. Pushes `a`, `b`, `a`.                                    |
+| **ROT**              |    `0x24`    |     —     | 1 B  |  `( a, b, c -- c, a, b )`   | Pops `c`, `b`, `a`. Pushes `b`, `c`, `a`.                                    |
+| **PRINT**            |    `0x40`    |     —     | 1 B  |       `( value -- )`        | Pops the top element and prints it to `stdout`.                              |
+| **GF2P8AFFINEINVQB** |    `0x51`    |     —     | 1 B  |          `( -- )`           | Emulates AVX-512 GFNI instruction by printing Linus Torvalds' opinion on it. |
 
 ---
 

@@ -1,3 +1,4 @@
+import struct
 from inspect import stack
 
 import pytest
@@ -252,3 +253,23 @@ def test_vm_not_zero_jump(a: int, expected: int):
     assert exc.value.code == 0
     assert len(vm.stack) == 1
     assert vm.stack[-1] == expected
+
+def test_vm_linus_avx512_easter_egg(capsys):
+    """
+    Test Linux Torvalds reacts to AVX-512
+    """
+
+    code = [
+        (BasicOpcode.GF2P8AFFINEINVQB,),
+        (BasicOpcode.HALT,),
+    ]
+
+    vm = VM()
+    vm._bytecode = code
+    with pytest.raises(VMExit) as exc:
+        vm.run_bytecode()
+
+    assert exc.value.code == 0
+    assert len(vm.stack) == 0
+    captured = capsys.readouterr()
+    assert "I hope AVX-512 dies a painful death" in captured.out

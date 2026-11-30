@@ -136,6 +136,11 @@ class VM:
                 case (BasicOpcode.PRINT,):
                     a = self.stack.pop()
                     print(a)
+                case (BasicOpcode.GF2P8AFFINEINVQB,):
+                    print(
+                        "I hope AVX-512 dies a painful death,",
+                        "and that Intel starts fixing real problems."
+                    )
                 case _ as code:
                     raise InvalidOpcodeError(f"Invalid {code} opcode in bytecode")
             self._pc += 1

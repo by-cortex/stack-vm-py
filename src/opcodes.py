@@ -25,6 +25,7 @@ class BasicOpcode(Opcode):
     OVER = 0x23
     ROT = 0x24
     PRINT = 0x40
+    GF2P8AFFINEINVQB = 0x51
 
 
 class ArgOpcode(Opcode):
