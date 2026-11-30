@@ -1,7 +1,7 @@
 import pytest
 
-from src.exception import (DivisionByZeroError, SegmentationFaultError,
-                           StackUnderflowError, VMExit)
+from src.exception import (DivisionByZeroError, InvalidOpcodeError,
+                           SegmentationFaultError, StackUnderflowError, VMExit)
 from src.opcodes import ArgOpcode, BasicOpcode
 from vm import VM
 
@@ -144,6 +144,20 @@ def test_vm_jump():
     assert len(vm.stack) == 1
     assert vm.stack[-1] == 10
 
+def test_vm_invalid_opcode():
+    """
+    Test invalid opcode
+    """
+
+    code = [
+        (99999, 10),
+        (BasicOpcode.HALT,),
+    ]
+
+    vm = VM()
+    vm._bytecode = code
+    with pytest.raises(InvalidOpcodeError) as exc:
+        vm.run_bytecode()
 
 @pytest.mark.parametrize("a, expected", [(10, 10), (0, 67), (-5, -5)])
 def test_vm_not_zero_jump(a: int, expected: int):

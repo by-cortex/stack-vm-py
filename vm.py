@@ -2,8 +2,8 @@ import argparse
 import struct
 from typing import Optional
 
-from src.exception import (DivisionByZeroError, SegmentationFaultError,
-                           StackUnderflowError, VMExit)
+from src.exception import (DivisionByZeroError, InvalidOpcodeError,
+                           SegmentationFaultError, StackUnderflowError, VMExit)
 from src.opcodes import ArgOpcode, BasicOpcode
 
 
@@ -121,6 +121,8 @@ class VM:
                 case (BasicOpcode.PRINT,):
                     a = self.stack.pop()
                     print(a)
+                case _ as code:
+                    raise InvalidOpcodeError(f"Invalid {code} opcode in bytecode")
             self._pc += 1
 
 
