@@ -33,12 +33,11 @@ class Assembler:
 
             tokens = line.split()
             mnemonic = tokens[0].upper()
+
+            if mnemonic in ArgOpcode.__members__ and len(tokens)>2:
+                raise UnexpectedArgumentError(mnemonic, raw_line_num)
+
             argument = tokens[1] if len(tokens) >= 2 else None
-            if mnemonic == "PUSH":
-                if len(tokens) < 2:
-                    raise MissingArgumentError(mnemonic, raw_line_num)
-                if len(tokens) > 2:
-                    raise UnexpectedArgumentError(mnemonic, raw_line_num)
             yield [raw_line_num, line_num, mnemonic, argument]
 
             if not mnemonic.endswith(":"):
