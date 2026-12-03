@@ -75,7 +75,7 @@ class Assembler:
                 except ValueError:
                     raise InvalidArgumentError(argument, raw_line_num) from None
 
-                if mnemonic == "PUSH" and not (-2147483648 <= operand <= 2147483647):
+                if not (-2147483648 <= operand <= 2147483647):
                     raise ArgumentOutOfRangeError(operand, raw_line_num)
 
                 raw_bytes = struct.pack(">Bi", ArgOpcode[mnemonic], operand)
