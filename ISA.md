@@ -34,6 +34,8 @@ All bytecode instructions and operands are serialized in **Big-Endian (`>`)** by
 | **DIV**              |    `0x13`    |     —     | 1 B  |     `( a, b -- a//b )`      | Pops `b`, pops `a`, pushes `a // b` (floor division).                        |
 | **INC**              |    `0x14`    |     —     | 1 B  |  `( value -- value + 1 )`   | Pops `value`, pushes `value += 1`                                            |
 | **DEC**              |    `0x15`    |     —     | 1 B  |  `( value -- value - 1 )`   | Pops `value`, pushes `value -= 1`                                            |
+| **MOD**              |    `0x16`    |     —     | 1 B  |      `( a, b -- a%b )`      | Pops `b`, pops `a`, pushes `a % b` (Python remainder semantics).              |
+| **NEG**              |    `0x17`    |     —     | 1 B  |    `( value -- -value )`    | Pops `value`, pushes its arithmetic negation.                               |
 | **EQ**               |    `0x20`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a == b`, else 0.                            |
 | **LT**               |    `0x21`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a < b`, else 0.                             |
 | **JMP**              |    `0x30`    | `<addr>`  | 5 B  |          `( -- )`           | Unconditional jump: sets `PC = addr`.                                        |
@@ -42,6 +44,10 @@ All bytecode instructions and operands are serialized in **Big-Endian (`>`)** by
 | **SWAP**             |    `0x22`    |     —     | 1 B  |     `( a, b -- b, a )`      | Pops `b`, pops `a`. Pushes `b`, then pushes `a`.                             |
 | **OVER**             |    `0x23`    |     —     | 1 B  |    `( a, b -- a, b, a )`    | Pops `b`, pops `a`. Pushes `a`, `b`, `a`.                                    |
 | **ROT**              |    `0x24`    |     —     | 1 B  |  `( a, b, c -- c, a, b )`   | Pops `c`, `b`, `a`. Pushes `b`, `c`, `a`.                                    |
+| **GT**               |    `0x25`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a > b`, else 0.                              |
+| **LE**               |    `0x26`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a <= b`, else 0.                             |
+| **GE**               |    `0x27`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a >= b`, else 0.                             |
+| **NEQ**              |    `0x28`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a != b`, else 0.                             |
 | **PRINT**            |    `0x40`    |     —     | 1 B  |       `( value -- )`        | Pops the top element and prints it to `stdout`.                              |
 | **GF2P8AFFINEINVQB** |    `0x51`    |     —     | 1 B  |          `( -- )`           | Emulates AVX-512 GFNI instruction by printing Linus Torvalds' opinion on it. |
 
@@ -49,7 +55,7 @@ All bytecode instructions and operands are serialized in **Big-Endian (`>`)** by
 
 ## 3. Operational Semantics & Edge Cases
 
-### 3.1. Operand Evaluation Order (SUB and DIV)
+### 3.1. Operand Evaluation Order and Integer Arithmetic
 
 For non-commutative binary operations, the top of the stack is the **right-hand operand** (`b`), and the second element is the **left-hand operand** (`a`).
 
@@ -58,6 +64,14 @@ Stack before SUB: [ 10, 3 ] (TOS: 3)
 Evaluation:       10 - 3 = 7
 Stack after SUB:  [ 7 ]
 ```
+
+This order also applies to `DIV`, `MOD`, and comparisons (`EQ`, `LT`, `GT`, `LE`, `GE`, `NEQ`). Comparisons consume two operands and push an integer `1` or `0`.
+
+`MOD` uses Python's remainder semantics: `a == (a // b) * b + (a % b)` for nonzero `b`. A nonzero remainder has the sign of the divisor: `-10 % 3 == 2`, `10 % -3 == -2`, and `-10 % -3 == -1`. A zero divisor raises `DivisionByZeroError`, as with `DIV`.
+
+`NEG` consumes one value and changes its sign; zero remains zero. Stack arithmetic uses Python integers without int32 wrapping, so negating `-2147483648` produces `2147483648`. Only immediate operands are limited to signed int32 values.
+
+`MOD`, `NEG`, `GT`, `LE`, `GE`, and `NEQ` accept no immediate arguments. Mnemonics are case-insensitive. Binary instructions need at least two stack values; `NEG` needs one. Insufficient operands raise `StackUnderflowError`.
 
 ### 3.2. Conditional Branches (`JZ` / `JNZ`)
 
@@ -69,6 +83,6 @@ Stack after SUB:  [ 7 ]
 The VM core raises dedicated, custom exceptions for the following runtime errors:
 
 1. **`StackUnderflowError`:** Raised when an instruction attempts to pop operands from an empty or insufficiently populated stack.
-2. **`DivisionByZeroError`:** Raised when executing `DIV` and the divisor (`b`) is `0`.
+2. **`DivisionByZeroError`:** Raised when executing `DIV` or `MOD` and the divisor (`b`) is `0`.
 3. **`InvalidOpcodeError`:** Raised when the bytecode stream contains an unrecognized instruction.
 4. **`SegmentationFaultError`:** Raised when the `PC` attempts to jump to an invalid instruction address.

@@ -20,6 +20,7 @@ Full binary layout and instruction semantics are documented in [ISA.md](./ISA.md
 
 - **Binary Format:** Big-Endian (`>B` opcodes, `>i` 32-bit signed immediate operands).
 - **Stack Primitives:** Includes Forth-style stack manipulation (`DUP`, `SWAP`, `OVER`, `ROT`) alongside standard arithmetic, comparisons, and conditional jumps.
+- **Arithmetic and Comparisons:** `MOD` computes the remainder, `NEG` changes a value's sign, and `GT`, `LE`, `GE`, `NEQ` complement `EQ` and `LT`. Comparisons produce integer flags (`1` or `0`) for conditional jumps.
 - **Fault Isolation:** Dedicated exception hierarchies (`AssemblerError`, `VMError`) covering compile-time syntax/label errors and runtime faults (stack underflow, division by zero, invalid opcodes, segmentation faults).
 
 ## Usage
@@ -27,6 +28,7 @@ Full binary layout and instruction semantics are documented in [ISA.md](./ISA.md
 ### 1. Assemble source to binary
 
 ```bash
+mkdir -p build
 python3 assembler.py examples/num_is_even.asm -o build/num_is_even.bin
 ```
 
@@ -70,7 +72,7 @@ The project includes 32+ unit and end-to-end tests covering instruction semantic
 python3 -m venv .venv
 source .venv/bin/activate
 pip install pytest
-pytest -v
+python -m pytest -v
 ```
 
 ## License

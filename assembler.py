@@ -3,7 +3,7 @@ import struct
 from io import TextIOWrapper
 from typing import Generator
 
-from src.exception import (DuplicateLabelError, InvalidArgumentError,
+from src.exception import (ArgumentOutOfRangeError, DuplicateLabelError, InvalidArgumentError,
                            MissingArgumentError, UnexpectedArgumentError,
                            UnknownInstructionError)
 from src.opcodes import ArgOpcode, BasicOpcode
@@ -71,11 +71,14 @@ class Assembler:
                 if argument.upper() in self._label_table:
                     argument = self._label_table[argument.upper()]
                 try:
-                    int(argument)
+                    operand = int(argument)
                 except ValueError:
                     raise InvalidArgumentError(argument, raw_line_num) from None
 
-                raw_bytes = struct.pack(">Bi", ArgOpcode[mnemonic], int(argument))
+                if not (-2147483648 <= operand <= 2147483647):
+                    raise ArgumentOutOfRangeError(operand, raw_line_num)
+
+                raw_bytes = struct.pack(">Bi", ArgOpcode[mnemonic], operand)
                 yield raw_bytes
             else:
                 raise UnknownInstructionError(mnemonic, raw_line_num)

@@ -96,6 +96,14 @@ class VM:
                 case (BasicOpcode.DEC,):
                     a = self.stack.pop()
                     self.stack.push(a - 1)
+                case (BasicOpcode.MOD,):
+                    a, b = self.stack.pop_two()
+                    if b == 0:
+                        raise DivisionByZeroError("Division by Zero")
+                    self.stack.push(a % b)
+                case (BasicOpcode.NEG,):
+                    a = self.stack.pop()
+                    self.stack.push(-a)
                 case (BasicOpcode.EQ,):
                     a, b = self.stack.pop_two()
                     if a == b:
@@ -133,6 +141,18 @@ class VM:
                     self.stack.push(b)
                     self.stack.push(c)
                     self.stack.push(a)
+                case (BasicOpcode.GT,):
+                    a, b = self.stack.pop_two()
+                    self.stack.push(int(a > b))
+                case (BasicOpcode.LE,):
+                    a, b = self.stack.pop_two()
+                    self.stack.push(int(a <= b))
+                case (BasicOpcode.GE,):
+                    a, b = self.stack.pop_two()
+                    self.stack.push(int(a >= b))
+                case (BasicOpcode.NEQ,):
+                    a, b = self.stack.pop_two()
+                    self.stack.push(int(a != b))
                 case (BasicOpcode.PRINT,):
                     a = self.stack.pop()
                     print(a)
