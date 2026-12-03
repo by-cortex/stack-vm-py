@@ -115,6 +115,22 @@ class InvalidArgumentError(AssemblerError):
         super().__init__("invalid argument", argument, line, *args)
 
 
+class ArgumentOutOfRangeError(AssemblerError):
+    """
+    Argument is outside the signed 32-bit integer range
+    """
+
+    def __init__(
+        self, argument: int, line: Optional[int] = None, *args: object
+    ) -> None:
+        super().__init__(
+            "argument must be between -2147483648 and 2147483647",
+            str(argument),
+            line,
+            *args,
+        )
+
+
 class MissingArgumentError(AssemblerError):
     """
     The mnemonic requires an argument, but none has been provided
