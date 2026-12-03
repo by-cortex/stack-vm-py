@@ -66,7 +66,7 @@ done:
 
 ## Testing
 
-The unit and end-to-end tests cover instruction semantics, label resolution, and error handling. Tests for `MOD`, `NEG`, `GT`, `LE`, `GE`, and `NEQ` check byte encoding and decoding, case-insensitive assembly, rejected immediate arguments, signed integer edge cases, stack underflow, modulo by zero, and conditional branching.
+The project includes 32+ unit and end-to-end tests covering instruction semantics, signed integer edge cases, boundary checks, label resolution, and error handling.
 
 ```bash
 python3 -m venv .venv
