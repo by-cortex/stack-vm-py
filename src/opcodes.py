@@ -30,6 +30,7 @@ class BasicOpcode(Opcode):
     LE = 0x26
     GE = 0x27
     NEQ = 0x28
+    BREAKPOINT = 0x29
     PRINT = 0x40
     GF2P8AFFINEINVQB = 0x51
 
