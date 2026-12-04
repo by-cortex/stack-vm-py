@@ -48,6 +48,7 @@ All bytecode instructions and operands are serialized in **Big-Endian (`>`)** by
 | **LE**               |    `0x26`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a <= b`, else 0.                             |
 | **GE**               |    `0x27`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a >= b`, else 0.                             |
 | **NEQ**              |    `0x28`    |     —     | 1 B  |      `( a, b -- 1/0 )`      | Pops `b`, pops `a`. Pushes 1 if `a != b`, else 0.                             |
+| **BRAKEPOINT**       |    `0x29`    |     —     | 1 B  |          `( -- )`           | With debug enabled, prints a stack snapshot before the next instruction executes. |
 | **PRINT**            |    `0x40`    |     —     | 1 B  |       `( value -- )`        | Pops the top element and prints it to `stdout`.                              |
 | **GF2P8AFFINEINVQB** |    `0x51`    |     —     | 1 B  |          `( -- )`           | Emulates AVX-512 GFNI instruction by printing Linus Torvalds' opinion on it. |
 
@@ -86,3 +87,13 @@ The VM core raises dedicated, custom exceptions for the following runtime errors
 2. **`DivisionByZeroError`:** Raised when executing `DIV` or `MOD` and the divisor (`b`) is `0`.
 3. **`InvalidOpcodeError`:** Raised when the bytecode stream contains an unrecognized instruction.
 4. **`SegmentationFaultError`:** Raised when the `PC` attempts to jump to an invalid instruction address.
+
+### 3.4. Debug Snapshots (`BRAKEPOINT`)
+
+`BRAKEPOINT` (spelled exactly this way) takes no immediate operand and leaves the stack unchanged. It is encoded as the single byte `0x29`.
+
+When debug mode is enabled with `--debug`, executing `BRAKEPOINT` schedules one snapshot before the next instruction executes. The snapshot reports that instruction's zero-based decoded index, numeric opcode, immediate argument if present, and stack values from top to bottom. Execution continues automatically after printing.
+
+`--stack_limit N` limits each snapshot to the top `N` values. If omitted, all values are shown; a limit exceeding the current stack size shows all available values. The configured limit remains unchanged as the stack grows or shrinks. A limit of `0` suppresses stack values while retaining instruction information. Empty stacks also retain instruction information.
+
+Without debug mode, `BRAKEPOINT` produces no output. A `BRAKEPOINT` at the end of the stream produces no snapshot, since no next instruction executes.
