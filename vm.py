@@ -4,7 +4,7 @@ from typing import Optional
 
 from src.exception import (DivisionByZeroError, InvalidOpcodeError,
                            SegmentationFaultError, StackUnderflowError, VMExit)
-from src.opcodes import ArgOpcode, BasicOpcode, basic_opcodes, arg_opcodes
+from src.opcodes import ArgOpcode, BasicOpcode
 
 
 class Stack:
@@ -49,19 +49,19 @@ class VM:
     def _print_debug(self, bytecode: list[tuple], stack_limit: int) -> None:
         print(f"Line {self._pc}")
 
-        if bytecode[self._pc][0] in basic_opcodes:
-            print(f"Now opcode {bytecode[self._pc][0]}")
+        if len(bytecode[self._pc]) == 1:
+            print(f"Now opcode {bytecode[self._pc][0].name}")
 
-        elif bytecode[self._pc][0] in arg_opcodes:
-            print(f"Now opcode {bytecode[self._pc][0]} and argument {bytecode[self._pc][1]}")
+        elif len(bytecode[self._pc]) == 2:
+            print(f"Now opcode {bytecode[self._pc][0].name} and argument {bytecode[self._pc][1]}")
 
         if self.stack:
             max_len_value = max(len(str(i)) for i in self.stack)
 
             for i in range(len(self.stack) - 1, len(self.stack) - stack_limit - 1, -1):
                 print(f"|{" "*(max_len_value-len(str(self.stack[i])))} {self.stack[i]} {" "*(max_len_value-len(str(self.stack[i])))}|")
-            else:
-                print("_"*max_len_value, end="\n\n\n")
+            if stack_limit != 0:
+                print(" "+"_"+("_"*max_len_value)+"_", end="\n\n\n")
 
     def parse_to_bytecode(self, data: bytes) -> list[tuple]:
         i = 0
@@ -183,7 +183,7 @@ class VM:
                 case (BasicOpcode.NEQ,):
                     a, b = self.stack.pop_two()
                     self.stack.push(int(a != b))
-                case (BasicOpcode.BRAKEPOINT,):
+                case (BasicOpcode.BREAKPOINT,):
                     print_debug = debug
                 case (BasicOpcode.PRINT,):
                     a = self.stack.pop()

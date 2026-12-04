@@ -30,7 +30,7 @@ class BasicOpcode(Opcode):
     LE = 0x26
     GE = 0x27
     NEQ = 0x28
-    BRAKEPOINT = 0x29
+    BREAKPOINT = 0x29
     PRINT = 0x40
     GF2P8AFFINEINVQB = 0x51
 
@@ -44,6 +44,3 @@ class ArgOpcode(Opcode):
     JMP = 0x30
     JZ = 0x31
     JNZ = 0x32
-
-basic_opcodes = {mnemonic.value: mnemonic.name for mnemonic in BasicOpcode}
-arg_opcodes = {mnemonic.value: mnemonic.name for mnemonic in ArgOpcode}
