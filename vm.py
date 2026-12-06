@@ -94,10 +94,10 @@ class VM:
                 else:
                     self._print_debug(bytecode, stack_limit)
                 print_debug = False
-                print('write "next" to continue')
+                print('write "next" or "n" to continue')
                 next_step = input()
-                while next_step != "next":
-                    print('write "next" to continue')
+                while next_step != "next" and next_step != "n":
+                    print('write "next" or "n" to continue')
                     next_step = input()
 
             match bytecode[self._pc]:
