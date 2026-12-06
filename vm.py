@@ -59,7 +59,7 @@ class VM:
             max_len_value = max(len(str(i)) for i in self.stack)
 
             for i in range(len(self.stack) - 1, len(self.stack) - stack_limit - 1, -1):
-                print(f"|{" "*(max_len_value-len(str(self.stack[i])))} {self.stack[i]} {" "*(max_len_value-len(str(self.stack[i])))}|")
+                print(f"| {" "*(max_len_value-len(str(self.stack[i])))}{self.stack[i]} |")
             if stack_limit != 0:
                 print(" "+"_"+("_"*max_len_value)+"_", end="\n\n\n")
 
@@ -94,6 +94,11 @@ class VM:
                 else:
                     self._print_debug(bytecode, stack_limit)
                 print_debug = False
+                print('write "next" to continue')
+                next_step = input()
+                while next_step != "next":
+                    print('write "next" to continue')
+                    next_step = input()
 
             match bytecode[self._pc]:
                 case (BasicOpcode.HALT,):

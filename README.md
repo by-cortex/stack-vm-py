@@ -22,7 +22,7 @@ Full binary layout and instruction semantics are documented in [ISA.md](./ISA.md
 - **Stack Primitives:** Includes Forth-style stack manipulation (`DUP`, `SWAP`, `OVER`, `ROT`) alongside standard arithmetic, comparisons, and conditional jumps.
 - **Arithmetic and Comparisons:** `MOD` computes the remainder, `NEG` changes a value's sign, and `GT`, `LE`, `GE`, `NEQ` complement `EQ` and `LT`. Comparisons produce integer flags (`1` or `0`) for conditional jumps.
 - **Fault Isolation:** Dedicated exception hierarchies (`AssemblerError`, `VMError`) covering compile-time syntax/label errors and runtime faults (stack underflow, division by zero, invalid opcodes, segmentation faults).
-- **Debug Output:** `BREAKPOINT` instructions show the next instruction and a stack snapshot when `--debug` is enabled. `--stack_limit` controls how many values are shown from the top of the stack.
+- **Interactive Debugging:** `BREAKPOINT` instructions show the next instruction and a right-aligned stack snapshot when `--debug` is enabled, then pause until you enter `next`. `--stack_limit` controls how many values are shown from the top of the stack.
 
 ## Usage
 
@@ -45,8 +45,8 @@ Insert `breakpoint` where you want to inspect the stack:
 
 ```asm
     push 10
-    push 20
-    push 30
+    push 200
+    push 3000
     breakpoint
     halt
 ```
@@ -62,19 +62,24 @@ For this example, the output is:
 ```text
 Line 4
 Now opcode HALT
-| 30 |
-| 20 |
- ____
+| 3000 |
+|  200 |
+ ______
+
+
+write "next" to continue
 ```
 
-`Line` is the zero-based index of the next decoded instruction, not the assembly source line. `Now opcode` shows its mnemonic and, when present, its immediate argument. The snapshot is printed before that instruction executes; execution then continues automatically.
+`Line` is the zero-based index of the next decoded instruction, not the assembly source line. `Now opcode` shows its mnemonic and, when present, its immediate argument. Stack values are right-aligned using the width of the longest value in the current stack, keeping the column borders aligned.
+
+The snapshot is printed before that instruction executes. Type `next` (lowercase) and press Enter to resume execution until the next breakpoint or program termination. Any other input repeats the prompt.
 
 | Option | Behavior |
 | :----- | :------- |
-| `--debug` | Enables snapshots after `BREAKPOINT` instructions. Without this flag, they produce no output. |
+| `--debug` | Enables snapshots and pauses after `BREAKPOINT` instructions. Without this flag, breakpoints produce no output and do not pause execution. |
 | `--stack_limit N` | Shows at most `N` stack values, starting at the top. Accepts non-negative integers; defaults to the whole stack. `0` hides stack values while keeping instruction information. |
 
-Each breakpoint produces one snapshot. Empty stacks are supported. A `BREAKPOINT` at the end of the instruction stream produces no output because there is no next instruction. Debug output does not remove or change stack values.
+Each breakpoint produces one snapshot and waits for `next`, including when the stack is empty or `--stack_limit 0` is used. A `BREAKPOINT` at the end of the instruction stream produces no output or pause because there is no next instruction. Debug output does not remove or change stack values. Interactive debugging requires standard input to be available.
 
 ## Example
 
